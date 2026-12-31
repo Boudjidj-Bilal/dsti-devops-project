@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Environnement & Secrets (TRÈS IMPORTANT)
+.env
+*.pem
+*.key
+
+# Vagrant & VirtualBox
+iac/.vagrant/
+*.log
+
+# OS & Éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
