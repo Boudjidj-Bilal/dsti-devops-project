@@ -1,5 +1,6 @@
 import json
 import uuid
+from typing import Annotated
 
 import redis
 from fastapi import Depends, FastAPI, HTTPException, Response, status
@@ -17,6 +18,7 @@ app = FastAPI(
 
 USER_KEY_PREFIX = "user:"
 
+DbDep = Annotated[redis.Redis, Depends(get_redis_client)]
 
 def _user_key(user_id: str) -> str:
     return f"{USER_KEY_PREFIX}{user_id}"
@@ -30,7 +32,7 @@ def _user_key(user_id: str) -> str:
 )
 def health_check(
     response: Response,
-    db: redis.Redis = Depends(get_redis_client),
+    db: DbDep,
 ) -> HealthResponse:
     if check_redis_connection(db):
         return HealthResponse(
@@ -56,7 +58,7 @@ def health_check(
 )
 def create_user(
     payload: UserCreate,
-    db: redis.Redis = Depends(get_redis_client),
+    db: DbDep,
 ) -> UserResponse:
     user_id = str(uuid.uuid4())
     user = UserResponse(id=user_id, **payload.model_dump())
@@ -77,7 +79,7 @@ def create_user(
     summary="List all users",
 )
 def list_users(
-    db: redis.Redis = Depends(get_redis_client),
+    db: DbDep,
 ) -> list[UserResponse]:
     try:
         keys = sorted(db.keys(f"{USER_KEY_PREFIX}*"))
@@ -98,7 +100,7 @@ def list_users(
 )
 def get_user(
     user_id: str,
-    db: redis.Redis = Depends(get_redis_client),
+    db: DbDep,
 ) -> UserResponse:
     try:
         data = db.get(_user_key(user_id))
@@ -124,7 +126,7 @@ def get_user(
 def update_user(
     user_id: str,
     payload: UserUpdate,
-    db: redis.Redis = Depends(get_redis_client),
+    db: DbDep,
 ) -> UserResponse:
     try:
         existing_data = db.get(_user_key(user_id))
@@ -154,7 +156,7 @@ def update_user(
 )
 def delete_user(
     user_id: str,
-    db: redis.Redis = Depends(get_redis_client),
+    db: DbDep,
 ) -> Response:
     try:
         deleted = db.delete(_user_key(user_id))

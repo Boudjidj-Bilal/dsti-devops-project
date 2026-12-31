@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-12-31
+### Added
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) triggered on `push` and `pull_request` to `main`.
+- `redis:7-alpine` service container with health check in CI runner.
+- Automated `ruff` linting, `pytest` with coverage, and live Redis connectivity smoke check.
+- CI status badge and Phase 2 documentation in `README.md`.
+
+### Fixed
+- Replaced `Depends()` parameter defaults with `Annotated` dependency alias (`DbDep`) in `app/src/main.py` to satisfy Ruff rule `B008`.
+
 ## [1.0.0] - 2026-12-31
 ### Added
 - FastAPI User CRUD REST API (`POST`, `GET`, `PUT`, `DELETE` on `/users`).

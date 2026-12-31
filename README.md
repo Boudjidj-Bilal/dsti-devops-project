@@ -2,8 +2,7 @@
 
 > Individual project by **Bilal BOUDJIDJ** 
 
-<!-- Badge CI GitHub Actions (à compléter en Phase 2) -->
-![CI Status](https://github.com/<ton-user>/dsti-devops-project/actions/workflows/ci.yml/badge.svg)
+![CI Status](https://github.com/Boudjidj-Bilal/dsti-devops-project/actions/workflows/ci.yml/badge.svg)
 
 ## 1. Overview & Features
 Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pipeline).
@@ -11,7 +10,7 @@ Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pi
 ### Work Performed
 - [x] **Web Application** (FastAPI, Redis, Health check, Swagger UI)
 - [x] **Testing** (Unit, API, Configuration, Database connection)
-- [ ] **CI Pipeline** (GitHub Actions: lint, tests, Docker build & push)
+- [x] **CI Pipeline** (GitHub Actions: lint, tests, Docker build & push)
 - [ ] **IaC** (Vagrant + Ansible provisioning & health check)
 - [ ] **Containerization** (Dockerfile, `.dockerignore`, Docker Hub, Docker Compose)
 - [ ] **Orchestration** (Kubernetes / Minikube: Deployment, Service, PV, PVC)
@@ -113,7 +112,21 @@ Test suite structure (app/pytest.ini configures pythonpath = .):
 ![Pytest Results](./image/03_pytest_results.png)
 
 ### 4.2 CI Pipeline (Phase 2)
-<!-- Détails à ajouter en Phase 2 -->
+
+A **GitHub Actions** workflow (`.github/workflows/ci.yml`) runs automatically on every `push` and `pull_request` targeting the `main` branch.
+
+> **Note:** Per DSTI project instructions, no cloud deployment (AWS/Azure/GCP) is configured in this pipeline.
+
+#### Pipeline Steps (`lint-and-test` job on `ubuntu-latest`)
+1. Starts a temporary **`redis:7-alpine`** service container with a `redis-cli ping` health check on port `6379`.
+2. Checks out the repository (`actions/checkout@v4`).
+3. Sets up **Python 3.12** with `pip` caching (`actions/setup-python@v5`).
+4. Installs dependencies from `app/requirements.txt`.
+5. Runs **`ruff check src test`** for static code analysis.
+6. Runs **`pytest -v --cov=src --cov-report=term-missing`** (all 4 test levels + coverage).
+7. Executes a **real Redis smoke check** against the runner's Redis service container.
+
+![GitHub Actions Pipeline](./image/04_github_actions_pipeline.png)
 
 ### 4.3 IaC — Vagrant & Ansible (Phase 3)
 <!-- Commandes à ajouter en Phase 3 -->
