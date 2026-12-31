@@ -11,7 +11,7 @@ Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pi
 - [x] **Web Application** (FastAPI, Redis, Health check, Swagger UI)
 - [x] **Testing** (Unit, API, Configuration, Database connection)
 - [x] **CI Pipeline** (GitHub Actions: lint, tests, Docker build & push)
-- [ ] **IaC** (Vagrant + Ansible provisioning & health check)
+- [x] **IaC** (Vagrant + Ansible provisioning & health check)
 - [ ] **Containerization** (Dockerfile, `.dockerignore`, Docker Hub, Docker Compose)
 - [ ] **Orchestration** (Kubernetes / Minikube: Deployment, Service, PV, PVC)
 
@@ -33,6 +33,19 @@ Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pi
 - Vagrant & VirtualBox
 - Ansible
 - Minikube & kubectl
+
+#### Installing VirtualBox & Vagrant on Windows
+
+If `winget` is not available, download and run the official installers (default options):
+1. **VirtualBox:** Download the **Windows hosts** installer (`.exe`) from [virtualbox.org](https://www.virtualbox.org/wiki/Downloads).
+2. **Vagrant:** Download the **Windows AMD64** installer (`.msi`) from [developer.hashicorp.com/vagrant/install](https://developer.hashicorp.com/vagrant/install).
+
+After installation, **restart your computer** (or reopen PowerShell/VS Code) and verify both tools:
+
+```powershell
+vagrant --version
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" --version
+```
 
 ## 4. Installation & Usage
 
@@ -128,8 +141,71 @@ A **GitHub Actions** workflow (`.github/workflows/ci.yml`) runs automatically on
 
 ![GitHub Actions Pipeline](./image/04_github_actions_pipeline.png)
 
+![README CI Badge](./image/05_readme_ci_badge.png)
+
 ### 4.3 IaC — Vagrant & Ansible (Phase 3)
-<!-- Commandes à ajouter en Phase 3 -->
+
+The API and its Redis database are provisioned automatically in a reproducible **Ubuntu 22.04 LTS** virtual machine (`ubuntu/jammy64`) using **Vagrant** (VirtualBox provider) and **Ansible** (`ansible_local` provisioner).
+
+#### Installing VirtualBox & Vagrant on Windows
+
+If `winget` is not available, download and run the official installers (default options):
+1. **VirtualBox:** Download the **Windows hosts** installer (`.exe`) from [virtualbox.org](https://www.virtualbox.org/wiki/Downloads).
+
+2. **Vagrant:** Download the **Windows AMD64** installer (`.msi`) from [developer.hashicorp.com/vagrant/install](https://developer.hashicorp.com/vagrant/install).
+
+After installation, **restart your computer** (or reopen PowerShell/VS Code) and verify both tools:
+
+```powershell
+vagrant --version
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" --version
+```
+
+#### Architecture & Provisioning Details
+
+- VM Configuration (iac/Vagrantfile):
+
+    - Box: ubuntu/jammy64 (1024 MB RAM, 2 vCPUs, hostname userapi-vm).
+
+    - Port forwarding: host localhost:8000 → guest 8000 (with auto_correct: true).
+
+    - Synced folder: ../app (host) → /opt/userapi (guest).
+
+    - Provisioner: ansible_local running playbooks/site.yml directly inside the VM (recommended on Windows hosts).
+
+- Ansible Playbook (iac/playbooks/site.yml):
+
+    1. Updates apt cache and installs python3, python3-pip, python3-venv, and redis-server.
+
+    2. Starts and enables the redis-server service.
+
+    3. Creates an isolated Python virtual environment at /opt/userapi-venv (outside the VirtualBox synced folder to avoid symlink/permission issues) and installs /opt/userapi/requirements.txt.
+
+    4. Deploys the systemd unit (iac/playbooks/userapi.service.j2 → /etc/systemd/system/userapi.service) running uvicorn src.main:app --host 0.0.0.0 --port 8000 with Restart=always and Redis environment variables.
+
+    5. Reloads systemd, starts and enables userapi.
+
+    6. Runs an idempotent health check (ansible.builtin.uri) on http://localhost:8000/health expecting HTTP 200.
+
+#### Vagrant Commands
+
+Run these commands from the iac/ directory:
+
+| Command | Description |
+| :--- | :--- |
+| `vagrant up` | Creates, boots, and provisions the VM with Ansible |
+| `vagrant provision` | Re-runs the Ansible playbook on the running VM (verifies idempotency) |
+| `vagrant ssh` | Opens an SSH session inside the Ubuntu VM |
+| `vagrant halt` | Gracefully stops the VM (frees port `8000` on the host) |
+| `vagrant destroy` | Permanently deletes the VM to reclaim disk space |
+
+#### Results & Verification
+
+Once vagrant up completes with failed=0:
+
+- Health check (from Windows host): http://localhost:8000/health
+
+- Swagger UI (from Windows host): http://localhost:8000/docs
 
 ### 4.4 Docker & Docker Compose (Phase 4)
 - **Docker Hub Image:** `https://hub.docker.com/r/<ton-user>/userapi`

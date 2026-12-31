@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-31
+### Added
+- Vagrant configuration (`iac/Vagrantfile`) using `ubuntu/jammy64` with VirtualBox, port forwarding (`8000:8000`), synced folder (`app/` → `/opt/userapi`), and `ansible_local` provisioner.
+- Idempotent Ansible playbook (`iac/playbooks/site.yml`) installing Python, venv, and Redis, configuring an isolated `/opt/userapi-venv`, deploying a `systemd` service, and validating `GET /health` via `ansible.builtin.uri`.
+- `systemd` service template (`iac/playbooks/userapi.service.j2`) for running FastAPI in the background with automatic restart.
+- Phase 3 documentation (including Windows installation without `winget`, Vagrant commands, and screenshots) in `README.md`.
+
 ## [1.1.0] - 2026-12-31
 ### Added
 - GitHub Actions CI workflow (`.github/workflows/ci.yml`) triggered on `push` and `pull_request` to `main`.
