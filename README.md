@@ -9,16 +9,16 @@
 Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pipeline).
 
 ### Work Performed
-- [ ] **Web Application** (FastAPI, Redis, Health check, Swagger UI)
-- [ ] **Testing** (Unit, API, Configuration, Database connection)
+- [x] **Web Application** (FastAPI, Redis, Health check, Swagger UI)
+- [x] **Testing** (Unit, API, Configuration, Database connection)
 - [ ] **CI Pipeline** (GitHub Actions: lint, tests, Docker build & push)
 - [ ] **IaC** (Vagrant + Ansible provisioning & health check)
 - [ ] **Containerization** (Dockerfile, `.dockerignore`, Docker Hub, Docker Compose)
 - [ ] **Orchestration** (Kubernetes / Minikube: Deployment, Service, PV, PVC)
 
 ### Bonus Tasks
-- [ ] Different programming language & framework (Python / FastAPI)
-- [ ] Automatic API documentation (Swagger UI on `/docs`)
+- [x] Different programming language & framework (Python / FastAPI)
+- [x] Automatic API documentation (Swagger UI on `/docs`)
 - [ ] Docker Compose setup
 - [ ] Monitoring (Prometheus / Grafana)
 - [ ] Service Mesh / Traffic Shifting (Istio)
@@ -38,7 +38,79 @@ Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pi
 ## 4. Installation & Usage
 
 ### 4.1 Local Run & Tests (Phase 1)
-<!-- Commandes à ajouter en Phase 1 -->
+
+#### API Endpoints
+
+| Method | Endpoint | Status Codes | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | `200`, `503` | Checks API & Redis connectivity and returns app `version` |
+| `POST` | `/users` | `201`, `422`, `503` | Creates a new user with a generated UUID |
+| `GET` | `/users` | `200`, `503` | Lists all users |
+| `GET` | `/users/{user_id}` | `200`, `404`, `503` | Retrieves a user by ID |
+| `PUT` | `/users/{user_id}` | `200`, `404`, `503` | Updates an existing user (partial update supported) |
+| `DELETE` | `/users/{user_id}` | `204`, `404`, `503` | Deletes a user |
+
+#### Environment Variables (`app/.env.example`)
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `APP_NAME` | `DSTI User API` | Name displayed in Swagger UI |
+| `APP_VERSION` | `1.0` | API version returned by `/health` |
+| `REDIS_HOST` | `localhost` | Redis server hostname |
+| `REDIS_PORT` | `6379` | Redis server port |
+| `REDIS_DB` | `0` | Redis database index |
+
+#### Installation & Local Run
+
+```powershell
+cd app
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn src.main:app --reload
+```
+Once running, open the interactive Swagger UI to view and test all routes:
+
+    http://127.0.0.1:8000/docs
+
+![Swagger UI](./image/01_swagger_ui.png)
+![Swagger UI](./image/02_swagger_ui.png)
+
+
+#### Run Tests (4 Levels + Coverage)
+
+```powershell
+cd app
+.\.venv\Scripts\Activate.ps1
+pytest -v --cov=src --cov-report=term-missing
+```
+Once the server is running:
+
+- Interactive Swagger UI (all routes): http://127.0.0.1:8000/docs
+
+- Health check endpoint: http://127.0.0.1:8000/health
+
+(Optional — if Redis is not running locally, /health returns 503 Service Unavailable with "database": "disconnected" without crashing the API.)  
+
+#### Linting & Testing (4 Levels + Coverage)
+
+```powershell
+cd app
+.\.venv\Scripts\Activate.ps1
+ruff check src test
+pytest -v --cov=src --cov-report=term-missing
+```
+
+Test suite structure (app/pytest.ini configures pythonpath = .):
+
+- app/test/test_config.py — Configuration tests (default values & environment variable overrides)
+
+- app/test/test_unit.py — Unit tests (Pydantic validation, missing/invalid fields, partial updates)
+
+- app/test/test_db_connection.py — Database connection tests (Redis ping success & ConnectionError handling)
+
+- app/test/test_api.py — Functional/API tests (/health 200/503, full CRUD lifecycle, 404/422 cases via TestClient and fakeredis)
+![Pytest Results](./image/03_pytest_results.png)
 
 ### 4.2 CI Pipeline (Phase 2)
 <!-- Détails à ajouter en Phase 2 -->
