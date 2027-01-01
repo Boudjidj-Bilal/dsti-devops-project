@@ -1,0 +1,39 @@
+services:
+  db:
+    image: redis:7-alpine
+    container_name: userapi-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - userapi_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  api:
+    image: bilalboudjidj/userapi:v1.0
+    container_name: userapi-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_HOST: db
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      APP_VERSION: "1.0"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - userapi_net
+
+volumes:
+  redis_data:
+
+networks:
+  userapi_net:
+    driver: bridge

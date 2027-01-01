@@ -12,8 +12,8 @@ Brief description of the project (FastAPI User CRUD API + Redis + full DevOps pi
 - [x] **Testing** (Unit, API, Configuration, Database connection)
 - [x] **CI Pipeline** (GitHub Actions: lint, tests, Docker build & push)
 - [x] **IaC** (Vagrant + Ansible provisioning & health check)
-- [ ] **Containerization** (Dockerfile, `.dockerignore`, Docker Hub, Docker Compose)
-- [ ] **Orchestration** (Kubernetes / Minikube: Deployment, Service, PV, PVC)
+- [x] **Containerization** (Dockerfile, `.dockerignore`, Docker Hub, Docker Compose)
+- [x] **Orchestration** (Kubernetes / Minikube: Deployment, Service, PV, PVC)
 
 ### Bonus Tasks
 - [x] Different programming language & framework (Python / FastAPI)
@@ -207,9 +207,47 @@ Once vagrant up completes with failed=0:
 
 - Swagger UI (from Windows host): http://localhost:8000/docs
 
-### 4.4 Docker & Docker Compose (Phase 4)
-- **Docker Hub Image:** `https://hub.docker.com/r/<ton-user>/userapi`
-<!-- Commandes à ajouter en Phase 4 -->
+![Vagrant Up & Ansible Provisioning](./image/06_vagrant_up_ansible.png)
+
+![VM Health Check Response](./image/07_vm_healthcheck.png)
+
+### 4.4 Docker, Docker Hub & Docker Compose (Phase 4)
+
+The FastAPI application is containerized using a production-ready **multi-stage `Dockerfile`**, published to **Docker Hub**, and orchestrated locally alongside Redis via **Docker Compose**.
+
+#### Docker Hub Repository
+
+- **Public Image URL:** [https://hub.docker.com/r/bilalboudjidj/userapi](https://hub.docker.com/r/bilalboudjidj/userapi)
+- **Available Tags:** `bilalboudjidj/userapi:v1.0` and `bilalboudjidj/userapi:v2.0`
+
+#### Dockerfile & Security Highlights (`app/Dockerfile`)
+
+- **Base image:** `python:3.12-slim` (lightweight footprint).
+- **Multi-stage build:** separates dependency installation (`builder`) from the minimal runtime image (`runner`).
+- **`.dockerignore`:** excludes `.git`, `__pycache__`, `.venv`, `.env`, `test/`, and `*.md` to keep the build context clean and prevent secret leaks.
+- **Non-root user:** runs the application as a dedicated `appuser` (`appgroup`).
+- **Integrated `HEALTHCHECK`:** periodically checks `http://localhost:8000/health` using Python's standard library (`urllib.request`).
+
+#### Docker & Docker Compose Commands
+
+| Command | Description |
+| :--- | :--- |
+| `docker build -t bilalboudjidj/userapi:v1.0 ./app` | Builds the `v1.0` Docker image from `app/` |
+| `docker push bilalboudjidj/userapi:v1.0` | Pushes the image to Docker Hub (after `docker login`) |
+| `docker compose up -d` | Starts `api` and `db` (Redis) in detached mode |
+| `docker compose ps` | Checks running services and `healthy` status |
+| `docker compose down` | Stops and removes containers and the bridge network (frees port `8000`) |
+
+#### Docker Compose Architecture (`docker-compose.yaml`)
+
+- **`db` (`redis:7-alpine`):** uses a named persistent volume (`redis_data:/data`) and a `redis-cli ping` health check.
+- **`api` (`bilalboudjidj/userapi:v1.0`):** exposes port `8000:8000`, injects `REDIS_HOST=db`, `REDIS_PORT=6379`, and waits for `db` to be `service_healthy` (`depends_on`).
+
+#### Results & Verification
+
+![Docker Hub Public Repository](./image/08_dockerhub_image.png)
+
+![Docker Compose Healthy Services](./image/09_docker_compose_up.png)
 
 ### 4.5 Kubernetes — Minikube (Phase 5)
 <!-- Commandes à ajouter en Phase 5 -->

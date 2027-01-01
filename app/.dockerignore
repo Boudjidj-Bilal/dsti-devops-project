@@ -1,0 +1,26 @@
+# Version control
+.git
+.gitignore
+
+# Python cache & virtual environments
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.venv
+venv
+
+# Local environment & secrets
+.env
+.env.*
+
+# Tests & coverage artifacts
+test/
+.pytest_cache
+.coverage
+htmlcov/
+
+# Documentation & misc
+*.md
+Dockerfile
+.dockerignore

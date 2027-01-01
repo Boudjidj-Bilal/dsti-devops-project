@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2027-01-01
+### Added
+- `app/.dockerignore` excluding caches, virtualenvs, secrets (`.env`), tests, and documentation from the build context.
+- Multi-stage `app/Dockerfile` based on `python:3.12-slim` with a dedicated non-root user (`appuser`) and an integrated `HEALTHCHECK` on `/health`.
+- Published Docker images (`bilalboudjidj/userapi:v1.0` and `v2.0`) to Docker Hub: `https://hub.docker.com/r/bilalboudjidj/userapi`.
+- `docker-compose.yaml` (Bonus) orchestrating `api` and `db` (`redis:7-alpine`) with a persistent volume (`redis_data`), custom bridge network, and health-checked startup order.
+- Phase 4 documentation, Docker Hub URL, command table, and screenshots (`08_dockerhub_image.png`, `09_docker_compose_up.png`) in `README.md`.
+
 ## [1.2.0] - 2026-12-31
 ### Added
 - Vagrant configuration (`iac/Vagrantfile`) using `ubuntu/jammy64` with VirtualBox, port forwarding (`8000:8000`), synced folder (`app/` → `/opt/userapi`), and `ansible_local` provisioner.
